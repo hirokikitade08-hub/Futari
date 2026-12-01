@@ -28,7 +28,8 @@ function populate(){
  $("person1-label").textContent=settings.name1+"の支払額";$("person2-label").textContent=settings.name2+"の支払額";
  $("payer-segment").innerHTML=[settings.name1,settings.name2].map(n=>`<button type="button" data-payer="${n}" class="${payer===n?"selected":""}">${n}</button>`).join("");
  $("payer-segment").querySelectorAll("button").forEach(b=>b.onclick=()=>{payer=b.dataset.payer;populate();});
- $("payee-options").innerHTML=settings.masters.map(x=>`<option value="${escapeHtml(x)}">`).join("");
+ const payeeSelect=$("payee");
+ payeeSelect.innerHTML='<option value="">支払先を選択してください</option>'+settings.masters.map(x=>`<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join("");
  $("master-list").innerHTML=settings.masters.map(x=>`<div class="master-item"><span>${escapeHtml(x)}</span><button data-remove="${escapeHtml(x)}">削除</button></div>`).join("");
  $("master-list").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{settings.masters=settings.masters.filter(x=>x!==b.dataset.remove);save();populate();refresh();});
  fillSelect("filter-payee",Array.from(new Set(expenses.map(e=>e.payee))).sort(),true);
@@ -76,9 +77,9 @@ function drawTrend(data){
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id==="panel-"+b.dataset.tab));if(b.dataset.tab==="analysis")renderAnalysis();}));
 $("date").value=new Date().toISOString().slice(0,10);
-$("expense-form").addEventListener("submit",e=>{e.preventDefault();const payee=$("payee").value.trim(),amount=Number($("amount").value);if(!payee||!amount||amount<1)return;
+$("expense-form").addEventListener("submit",e=>{e.preventDefault();const payee=$("payee").value,amount=Number($("amount").value);if(!payee||!settings.masters.includes(payee)||!amount||amount<1)return;
  const item={id:Date.now(),date:$("date").value,description:$("description").value.trim(),payee,category:$("category").value,method:$("method").value,payer,amount};
- expenses.push(item);if($("add-payee").checked&&!settings.masters.includes(payee))settings.masters.push(payee);save();$("form-message").textContent="支出を登録しました。";$("description").value="";$("amount").value="";$("add-payee").checked=false;viewDate=new Date(item.date+"T00:00:00");refresh();});
+ expenses.push(item);save();$("form-message").textContent="支出を登録しました。";$("description").value="";$("payee").value="";$("amount").value="";viewDate=new Date(item.date+"T00:00:00");refresh();});
 $("ratio").oninput=()=>{$("ratio-value").textContent=$("ratio").value+"%";$("ratio-value2").textContent=(100-$("ratio").value)+"%";};
 $("save-settings").onclick=()=>{settings.name1=$("name1").value.trim()||"夫";settings.name2=$("name2").value.trim()||"妻";settings.ratio=Number($("ratio").value);if(payer!==settings.name1&&payer!==settings.name2)payer=settings.name1;save();populate();refresh();alert("設定を保存しました。");};
 $("add-master").onclick=()=>{const v=$("new-master").value.trim();if(v&&!settings.masters.includes(v)){settings.masters.push(v);$("new-master").value="";save();populate();}};

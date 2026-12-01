@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#087EAD">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Futari">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Futari. | 夫婦の家計簿</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">F</div><div><strong>Futari.</strong><small>SHARED HOUSEHOLD</small></div></div>
+    <div class="sync"><span class="sync-dot"></span><span id="sync-label">この端末に保存</span></div>
+  </header>
+
+  <main class="app">
+    <section class="summary-card">
+      <div class="summary-top"><span id="month-label">2026年11月の支出</span><button class="month-nav" id="prev-month" aria-label="前の月">‹</button><button class="month-nav" id="next-month" aria-label="次の月">›</button></div>
+      <div class="total" id="month-total">¥0</div>
+      <div class="summary-caption">今月の支出合計</div>
+      <div class="people-summary">
+        <div><small id="person1-label">夫の支払額</small><strong id="person1-total">¥0</strong></div>
+        <div><small id="person2-label">妻の支払額</small><strong id="person2-total">¥0</strong></div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="メインメニュー">
+      <button class="tab active" data-tab="input"><span>＋</span>入力</button>
+      <button class="tab" data-tab="list"><span>▤</span>一覧</button>
+      <button class="tab" data-tab="analysis"><span>◔</span>分析</button>
+      <button class="tab" data-tab="settings"><span>⚙</span>設定</button>
+    </nav>
+
+    <section class="panel active" id="panel-input">
+      <div class="section-heading"><div><h1>支出を入力</h1><p>使ったお金を記録しましょう</p></div></div>
+      <form id="expense-form" class="form-card">
+        <label>支払日<input type="date" id="date" required></label>
+        <label>概要<input type="text" id="description" placeholder="例：スーパーで食料品" required maxlength="80"></label>
+        <label>支払先
+          <input type="text" id="payee" list="payee-options" placeholder="店舗名を入力（候補から選択も可）" maxlength="80">
+          <datalist id="payee-options"></datalist>
+          <small class="hint">マスターにないお店も自由に入力できます。</small>
+        </label>
+        <label>勘定科目<select id="category"></select></label>
+        <label>支払い方法<select id="method"></select></label>
+        <div class="field"><span class="field-label">支払者</span><div class="segmented" id="payer-segment"></div></div>
+        <label>金額（円）<div class="amount-wrap"><span>¥</span><input type="number" id="amount" min="1" step="1" inputmode="numeric" placeholder="0" required></div></label>
+        <label class="check-row"><input type="checkbox" id="add-payee"> この支払先をマスターに登録する</label>
+        <button class="primary-button" type="submit">支出を登録する</button>
+        <p class="form-message" id="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-list">
+      <div class="section-heading"><div><h1>支出一覧</h1><p>月ごとの支出と精算を確認</p></div></div>
+      <div class="list-total"><small>表示月の支出合計</small><strong id="list-total">¥0</strong><small id="entry-count">0件</small></div>
+      <div id="expense-list" class="expense-list"></div>
+      <div class="settlement-card">
+        <h2>月末精算</h2>
+        <div class="settle-row"><span id="settle-name1">夫の実際の支払額</span><strong id="settle-paid1">¥0</strong></div>
+        <div class="settle-row"><span id="settle-name2">妻の実際の支払額</span><strong id="settle-paid2">¥0</strong></div>
+        <div class="settle-row"><span>負担割合</span><strong id="settle-ratio">60 : 40</strong></div>
+        <div class="settle-result"><small>精算金額</small><strong id="settle-amount">¥0</strong><b id="settle-direction">精算不要</b><p id="settle-note">支払額と負担額の差額です。</p></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-analysis">
+      <div class="section-heading"><div><h1>分析・集計</h1><p>条件を組み合わせて支出を分析</p></div></div>
+      <div class="filter-card">
+        <label>集計期間<select id="analysis-period"><option value="month">表示月</option><option value="year">表示年</option><option value="all">全期間</option><option value="custom">期間指定</option></select></label>
+        <div class="date-range" id="custom-range" hidden><label>開始日<input type="date" id="start-date"></label><label>終了日<input type="date" id="end-date"></label></div>
+        <label>勘定科目<select id="filter-category"></select></label>
+        <label>支払先<select id="filter-payee"></select></label>
+        <label>支払者<select id="filter-payer"></select></label>
+        <label>支払い方法<select id="filter-method"></select></label>
+        <button class="secondary-button" id="reset-filters" type="button">条件をリセット</button>
+      </div>
+      <div class="analysis-total"><small id="analysis-count">抽出結果・0件</small><strong id="analysis-total">¥0</strong><small>条件に一致する支出合計</small></div>
+      <div class="chart-card"><div class="card-heading"><h2>支払先別の内訳</h2><span>金額順</span></div><div id="merchant-breakdown" class="bar-list"></div></div>
+      <div class="chart-card"><div class="card-heading"><h2>月別支出推移</h2><span>抽出データ</span></div><div class="chart-wrap"><canvas id="trend-chart" height="190"></canvas></div></div>
+      <div class="chart-card"><div class="card-heading"><h2>勘定科目別割合</h2></div><div class="donut-layout"><div class="donut" id="category-donut"><div><strong id="donut-total">¥0</strong><small>合計</small></div></div><div id="category-legend" class="legend"></div></div></div>
+      <div class="chart-card"><div class="card-heading"><h2>抽出した明細</h2><span id="detail-count">0件</span></div><div id="analysis-details" class="expense-list compact"></div></div>
+    </section>
+
+    <section class="panel" id="panel-settings">
+      <div class="section-heading"><div><h1>設定</h1><p>夫婦・分類・支払先を管理</p></div></div>
+      <div class="settings-card">
+        <h2>支払者と負担割合</h2>
+        <label>1人目の名前<input id="name1" value="夫" maxlength="20"></label>
+        <label>2人目の名前<input id="name2" value="妻" maxlength="20"></label>
+        <div class="range-label"><span id="ratio-name1">夫の負担</span><strong id="ratio-value">60%</strong></div>
+        <input type="range" id="ratio" min="0" max="100" step="5" value="60">
+        <div class="range-label"><span id="ratio-name2">妻の負担</span><strong id="ratio-value2">40%</strong></div>
+        <button class="primary-button" id="save-settings">設定を保存</button>
+      </div>
+      <div class="settings-card">
+        <h2>支払先マスター</h2><p class="muted">よく使うお店だけ登録。単発のお店は登録しなくても構いません。</p>
+        <div id="master-list" class="master-list"></div>
+        <div class="add-master"><input id="new-master" placeholder="支払先名"><button id="add-master">追加</button></div>
+      </div>
+      <div class="settings-card">
+        <h2>勘定科目</h2><div id="category-master" class="chip-list"></div>
+        <p class="muted">初期版では標準科目を用意しています。</p>
+      </div>
+      <div class="settings-card">
+        <h2>データについて</h2><p class="muted">この試作品は入力データを現在のブラウザ内に保存します。夫婦間の共有・Googleログイン・Firebase同期はまだ接続していません。</p>
+        <button class="secondary-button" id="export-csv">CSVを書き出す</button>
+        <button class="danger-button" id="clear-data">この端末のデータを全削除</button>
+      </div>
+    </section>
+  </main>
+  <footer>Futari. <span>Prototype</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>

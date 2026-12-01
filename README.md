@@ -1,28 +1,11 @@
-# Futari. Prototype
+# Futari. Firebase接続版（Firebase Console設定待ち）
 
-夫婦で使う支出記録・精算アプリの画面プロトタイプです。
+- Firebase Webアプリ設定：入力済み
+- Firestore許可メール：夫婦2アカウント入力済み
+- Googleログイン・Firestore同期コード：同梱
+- 勘定科目：設定画面で追加・名称変更・削除
+- 設定アイコン：線画に統一
 
-## 起動方法
-1. ZIPを展開します。
-2. `index.html` をブラウザで開きます。
-3. iPhoneで確認する場合は、GitHub Pages等に配置してURLをSafariで開き、「ホーム画面に追加」します。
+必ず `FIREBASE_SETUP.md` を読み、Firebase ConsoleでGoogle認証・Firestore・Authorized domains・Firestore Rulesを設定してください。設定完了後にGitHub Pagesへアップロードしてください。
 
-## 現在できること
-- 支出の登録、一覧表示、削除
-- 支払者・負担割合の設定
-- 月別の精算額計算
-- 支払先マスターの追加・削除
-- 科目、支払先、支払者、支払方法による絞り込み
-- 支払先別内訳、月別推移、科目別割合
-- CSV出力
-- ブラウザ内への保存（localStorage）
-
-## まだ実装していないこと
-- Firebase Firestoreへの保存・同期
-- Googleアカウント認証
-- 夫婦2アカウントでのデータ共有
-- 本番用のセキュリティルール
-- 精算済み状態と月別精算履歴
-- 過去データの支払先統合ツール
-
-この版はプロトタイプです。Firebaseの設定情報やGoogleログインをまだ含んでいません。現状のデータは入力した端末・ブラウザ内にのみ保存されます。
+この段階ではFirebase Console側の設定が未確認のため、共有動作が完了した状態ではありません。

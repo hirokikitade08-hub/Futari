@@ -9,7 +9,8 @@ const seed=[
 {id:5,date:"2026-11-25",description:"外食",payee:"くら寿司",category:"食費",method:"QR決済",payer:"夫",amount:4600}
 ];
 let expenses=JSON.parse(localStorage.getItem("futari-expenses")||"null")||seed;
-let settings=JSON.parse(localStorage.getItem("futari-settings")||"null")||{name1:"夫",name2:"妻",ratio:60,masters:["イオン","Amazon","楽天市場","業務スーパー","セブンイレブン"]};
+let settings=JSON.parse(localStorage.getItem("futari-settings")||"null")||{name1:"夫",name2:"妻",ratio:60,masters:["イオン","Amazon","楽天市場","業務スーパー","セブンイレブン"],categories:defaultCategories.slice()};
+settings.categories=settings.categories||defaultCategories.slice();
 let viewDate=new Date(2026,10,1),payer=settings.name1;
 const money=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
 const save=()=>{localStorage.setItem("futari-expenses",JSON.stringify(expenses));localStorage.setItem("futari-settings",JSON.stringify(settings));};
@@ -18,7 +19,9 @@ function fillSelect(id,items,all=false){const el=$(id);el.innerHTML="";if(all)el
 function populate(){
  fillSelect("category",defaultCategories);fillSelect("method",defaultMethods);
  fillSelect("filter-category",defaultCategories,true);fillSelect("filter-method",defaultMethods,true);
- $("category-master").innerHTML=defaultCategories.map(x=>`<span class="chip">${x}</span>`).join("");
+ $("category-master").innerHTML=settings.categories.map((x,i)=>`<div class="master-item"><input aria-label="勘定科目名" data-category-name="${i}" value="${escapeHtml(x)}"><div class="actions"><button data-category-save="${i}" type="button">変更</button><button data-category-remove="${i}" type="button">削除</button></div></div>`).join("");
+ $("category-master").querySelectorAll("[data-category-save]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.categorySave),v=$("category-master").querySelector(`[data-category-name="${i}"]`).value.trim();if(!v)return;if(settings.categories.some((x,j)=>x===v&&j!==i)){alert("同じ科目名が既にあります。");return;}settings.categories[i]=v;save();populate();refresh();});
+ $("category-master").querySelectorAll("[data-category-remove]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.categoryRemove);if(!confirm("この勘定科目を削除しますか？過去の支出明細の科目名は残ります。"))return;settings.categories.splice(i,1);save();populate();refresh();});
  $("name1").value=settings.name1;$("name2").value=settings.name2;$("ratio").value=settings.ratio;
  $("ratio-value").textContent=settings.ratio+"%";$("ratio-value2").textContent=(100-settings.ratio)+"%";
  $("ratio-name1").textContent=settings.name1+"の負担";$("ratio-name2").textContent=settings.name2+"の負担";
@@ -84,6 +87,8 @@ $("analysis-period").onchange=()=>{$("custom-range").hidden=$("analysis-period")
 $("reset-filters").onclick=()=>{["filter-category","filter-payee","filter-payer","filter-method"].forEach(id=>$(id).value="");$("analysis-period").value="all";$("custom-range").hidden=true;renderAnalysis();};
 $("prev-month").onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);refresh();};
 $("next-month").onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);refresh();};
+$("add-category").onclick=()=>{const v=$("new-category").value.trim();if(!v)return;if(settings.categories.includes(v)){alert("同じ科目名が既にあります。");return;}settings.categories.push(v);$("new-category").value="";save();populate();refresh();};
 $("export-csv").onclick=()=>{const rows=[["支払日","概要","支払先","勘定科目","支払い方法","支払者","金額"],...expenses.map(e=>[e.date,e.description,e.payee,e.category,e.method,e.payer,e.amount])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="futari-expenses.csv";a.click();URL.revokeObjectURL(a.href);};
 $("clear-data").onclick=()=>{if(confirm("この端末に保存された支出と設定を初期化しますか？")){localStorage.removeItem("futari-expenses");localStorage.removeItem("futari-settings");location.reload();}};
 populate();refresh();
+\nwindow.__futariReady=true;\n

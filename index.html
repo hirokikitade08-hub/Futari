@@ -15,10 +15,19 @@
 <body>
   <header class="topbar">
     <div class="brand"><div class="brand-mark">F</div><div><strong>Futari.</strong><small>SHARED HOUSEHOLD</small></div></div>
-    <div class="sync"><span class="sync-dot"></span><span id="sync-label">この端末に保存</span></div>
+    <div class="sync"><span class="sync-dot"></span><span id="sync-label">ログインしてください</span></div>
   </header>
 
   <main class="app">
+    <section id="auth-gate" class="auth-gate">
+      <div class="auth-box">
+        <div class="auth-symbol">F</div>
+        <h1>Futari.へようこそ</h1>
+        <p>夫婦で共有する家計簿です。登録済みのGoogleアカウントでログインしてください。</p>
+        <button id="google-login" class="primary-button" type="button">Googleでログイン</button>
+        <p id="auth-message" class="form-message" role="status">Firebaseの設定が完了するとログインできます。</p>
+      </div>
+    </section>
     <section class="summary-card">
       <div class="summary-top"><span id="month-label">2026年11月の支出</span><button class="month-nav" id="prev-month" aria-label="前の月">‹</button><button class="month-nav" id="next-month" aria-label="次の月">›</button></div>
       <div class="total" id="month-total">¥0</div>
@@ -30,10 +39,10 @@
     </section>
 
     <nav class="tabs" aria-label="メインメニュー">
-      <button class="tab active" data-tab="input"><span>＋</span>入力</button>
-      <button class="tab" data-tab="list"><span>▤</span>一覧</button>
-      <button class="tab" data-tab="analysis"><span>◔</span>分析</button>
-      <button class="tab" data-tab="settings"><span>⚙</span>設定</button>
+      <button class="tab active" data-tab="input"><span><svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>入力</button>
+      <button class="tab" data-tab="list"><span><svg class="tab-icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>一覧</button>
+      <button class="tab" data-tab="analysis"><span><svg class="tab-icon" viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M16 3.5A8.5 8.5 0 0 1 20.5 8H16Z"/></svg></span>分析</button>
+      <button class="tab" data-tab="settings"><span><svg class="tab-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.8L6.3 12l1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H14l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 1.9Z"/></svg></span>設定</button>
     </nav>
 
     <section class="panel active" id="panel-input">
@@ -115,6 +124,6 @@
     </section>
   </main>
   <footer>Futari. <span>Prototype</span></footer>
-  <script src="app.js"></script>
+  <script src="app.js"></script>\n  <script type="module" src="firebase-sync.js"></script>
 </body>
 </html>

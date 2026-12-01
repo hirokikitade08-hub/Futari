@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isCouple() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "hirokikitade08@gmail.com",
+          "kao.kitty735@gmail.com"
+        ];
+    }
+    match /households/shared/{document=**} {
+      allow read, write: if isCouple();
+    }
+  }
+}

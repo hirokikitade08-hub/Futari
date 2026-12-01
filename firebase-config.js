@@ -1,6 +1,6 @@
 // Firebase Console > Project settings > Your apps > Web app > SDK setup > Config
 export const firebaseConfig = {
-  apiKey: "AIzaSyASsOxtZllboCN0-cxK-IWaJuBSlPoFZyo",
+  apiKey: "AIzaSyASsOxtZllboCN0-cxK-IWaJuBSIPoFZyo",
   authDomain: "futari-a16f6.firebaseapp.com",
   projectId: "futari-a16f6",
   storageBucket: "futari-a16f6.firebasestorage.app",

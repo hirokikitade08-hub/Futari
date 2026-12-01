@@ -91,4 +91,5 @@ $("add-category").onclick=()=>{const v=$("new-category").value.trim();if(!v)retu
 $("export-csv").onclick=()=>{const rows=[["支払日","概要","支払先","勘定科目","支払い方法","支払者","金額"],...expenses.map(e=>[e.date,e.description,e.payee,e.category,e.method,e.payer,e.amount])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="futari-expenses.csv";a.click();URL.revokeObjectURL(a.href);};
 $("clear-data").onclick=()=>{if(confirm("この端末に保存された支出と設定を初期化しますか？")){localStorage.removeItem("futari-expenses");localStorage.removeItem("futari-settings");location.reload();}};
 populate();refresh();
-\nwindow.__futariReady=true;\n
+
+window.__futariReady=true;
